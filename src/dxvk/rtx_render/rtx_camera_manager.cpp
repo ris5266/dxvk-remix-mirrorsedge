@@ -27,13 +27,9 @@
 
 namespace {
   constexpr float kFovToleranceRadians = 0.001f;
-  constexpr float kAspectRelDiffThreshold = 0.10f;
-  constexpr float kFovDiffThreshold = 0.35f;
-  constexpr float kStrongDirDotThreshold = 0.20f;
-  constexpr float kSuspiciousRotationDirDotThreshold = 0.35f;
-  constexpr float kPersistentDirDotThreshold = 0.85f;
-  constexpr float kPersistentFovDiffThreshold = 0.10f;
-  constexpr float kPersistentAspectRelDiffThreshold = 0.05f;
+  // NOTE: the former kAspectRelDiffThreshold / kFovDiffThreshold / k*DirDotThreshold /
+  // kPersistent* constants are now runtime-tunable RTX options on CameraManager
+  // (rtx.cameraManager.mainCamera*). See rtx_camera_manager.h.
 
   struct CameraPose {
     dxvk::Vector3 position;
@@ -273,7 +269,7 @@ namespace dxvk {
       const float fovDiff = std::abs(decomposeProjectionParams.fov - prevFov);
 
       // Aspect-ratio outliers are usually utility cameras, not a real player view transition.
-      const bool rejectedByAspect = aspectRelDiff > kAspectRelDiffThreshold;
+      const bool rejectedByAspect = aspectRelDiff > mainCameraAspectRelDiffThreshold();
 
       if (rejectedByAspect) {
         m_pendingMainJumpCandidate.valid = false;
@@ -295,8 +291,8 @@ namespace dxvk {
         const float suspiciousJumpThresholdSqr = RtxOptions::getUniqueObjectDistanceSqr() * 4.0f;
         const bool isSuspiciousJump = posJumpDistSqr > suspiciousJumpThresholdSqr;
         const bool isSuspiciousRotation =
-          dirDot < kSuspiciousRotationDirDotThreshold ||
-          (fovDiff > kFovDiffThreshold && dirDot < kStrongDirDotThreshold);
+          dirDot < mainCameraSuspiciousRotationDirDotThreshold() ||
+          (fovDiff > mainCameraFovDiffThreshold() && dirDot < mainCameraStrongDirDotThreshold());
 
         if (isSuspiciousJump || isSuspiciousRotation) {
           bool isPersistentJump = false;
@@ -309,9 +305,9 @@ namespace dxvk {
 
             isPersistentJump =
               repeatPosDistSqr <= RtxOptions::getUniqueObjectDistanceSqr() &&
-              repeatDirDot > kPersistentDirDotThreshold &&
-              repeatFovDiff < kPersistentFovDiffThreshold &&
-              repeatAspectRelDiff < kPersistentAspectRelDiffThreshold;
+              repeatDirDot > mainCameraPersistentDirDotThreshold() &&
+              repeatFovDiff < mainCameraPersistentFovDiffThreshold() &&
+              repeatAspectRelDiff < mainCameraPersistentAspectRelDiffThreshold();
           }
 
           if (!isPersistentJump) {

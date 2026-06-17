@@ -109,6 +109,24 @@ namespace dxvk {
                "Logs main camera acceptance, rejection, camera-cut, and history-invalidation decisions.");
     RTX_OPTION("rtx.cameraManager", bool, syncMainCameraFromRenderToTexture, false,
                "When enabled, a valid RenderToTexture camera can seed the Main camera for games that render the scene through an offscreen target.");
+    // Main-camera outlier-guard thresholds. Defaults match the original hardcoded
+    // Mirror's Edge tuning; raise them for games (e.g. Life Is Strange, ultrawide)
+    // where legitimate camera rotations/aspect get wrongly rejected and the scene
+    // collapses to the origin. Higher aspect/fov/persistent values = more permissive.
+    RTX_OPTION("rtx.cameraManager", float, mainCameraAspectRelDiffThreshold, 0.10f,
+               "Reject a Main camera candidate whose aspect ratio differs from the previous Main camera by more than this relative amount. Raise for ultrawide.");
+    RTX_OPTION("rtx.cameraManager", float, mainCameraFovDiffThreshold, 0.35f,
+               "FOV difference above which a candidate is treated as suspicious when combined with a weak direction match.");
+    RTX_OPTION("rtx.cameraManager", float, mainCameraStrongDirDotThreshold, 0.20f,
+               "Direction-dot below this (with a large FOV diff) marks a candidate as a suspicious rotation.");
+    RTX_OPTION("rtx.cameraManager", float, mainCameraSuspiciousRotationDirDotThreshold, 0.35f,
+               "Direction-dot below this marks a candidate as a suspicious rotation and rejects it. LOWER this (toward 0 or negative) to accept faster legitimate rotations.");
+    RTX_OPTION("rtx.cameraManager", float, mainCameraPersistentDirDotThreshold, 0.85f,
+               "When a suspicious candidate repeats, accept it if the repeat direction-dot exceeds this (un-sticks a stuck/rejected camera). Lower to un-stick sooner.");
+    RTX_OPTION("rtx.cameraManager", float, mainCameraPersistentFovDiffThreshold, 0.10f,
+               "Persistent-candidate acceptance: repeat FOV diff must be below this.");
+    RTX_OPTION("rtx.cameraManager", float, mainCameraPersistentAspectRelDiffThreshold, 0.05f,
+               "Persistent-candidate acceptance: repeat aspect relative diff must be below this.");
 
   private:
     RTX_OPTION("rtx", bool, rayPortalEnabled, false, "Enables ray portal support. Note this requires portal texture hashes to be set for the ray portal geometries in rtx.rayPortalModelTextureHashes.");
