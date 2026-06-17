@@ -2,9 +2,10 @@ name: Build
 
 on:
   push:
-    branches: [ main, 'release/**' ]
+    branches: [ main, 'release/**', 'life-is-strange' ]
   pull_request:
-    branches: [ main, 'release/**' ]
+    branches: [ main, 'release/**', 'life-is-strange' ]
+  workflow_dispatch:
 
 jobs:
   build-windows:

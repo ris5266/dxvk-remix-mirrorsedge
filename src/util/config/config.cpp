@@ -138,6 +138,25 @@ namespace dxvk {
       { "rtx.legacyMaterial.roughnessConstant",          "0.5" },
       { "rtx.legacyMaterial.metallicConstant",           "0.0" },
     }} },
+    /* Life Is Strange (2015) - UE3, same engine family as Mirror's Edge.
+       Starting point copied from the Mirror's Edge profile; tune the
+       sampler/material/vertex-factory heuristics for LiS as captures reveal
+       mis-classified textures. LiS ships a later UE3 build with different
+       vertex factories and more screen effects, so expect to diverge here. */
+    { R"(\\LifeIsStrange\.exe$)", {{
+      { "rtx.d3d9.ue3EngineMode",                       "True" },
+      { "rtx.cameraManager.guardMainCameraFromOutliers", "True" },
+      { "rtx.cameraManager.syncMainCameraFromRenderToTexture", "True" },
+      { "rtx.zUp",                               "True" },
+      { "rtx.sceneScale",                        "1.0" },
+      { "rtx.d3d9.autoRaytracedRenderTargetFromFullscreenComposite", "True" },
+      { "rtx.d3d9.rasterizeFullscreenCompositeToPrimary",           "True" },
+      { "rtx.d3d9.ue3StaticLocalMeshVertexCaptureCache",             "True" },
+      { "rtx.d3d9.ue3StaticLocalMeshVertexCaptureCacheWarmupFrames", "2" },
+      { "rtx.d3d9.ue3NativeLocalMeshVertexCapture",                  "True" },
+      { "rtx.legacyMaterial.roughnessConstant",          "0.5" },
+      { "rtx.legacyMaterial.metallicConstant",           "0.0" },
+    }} },
     /* Star Wars Battlefront (2015)               */
     { R"(\\starwarsbattlefront(trial)?\.exe$)", {{
       { "dxgi.nvapiHack",                   "False" },
